@@ -27,8 +27,8 @@ export class index {
             name: t('VisitLog.project'),
             dataName: 'project_id',
             sortName: 'project_id',
-            width: 100,
-            widthGrow: 1,
+            width: 50,
+            widthGrow: 0.5,
             isFilter: true
         });
         objectsList.columns.push({
@@ -52,7 +52,7 @@ export class index {
             dataName: 'url',
             sortName: 'url',
             width: 100,
-            widthGrow: 1,
+            widthGrow: 2,
             isFilter: true
         });
         objectsList.columns.push({
@@ -66,8 +66,8 @@ export class index {
             name: t('VisitLog.botProbability'),
             dataName: 'botProbability',
             sortName: 'botProbability',
-            width: 100,
-            widthGrow: 1,
+            width: 50,
+            widthGrow: 0.5,
             isFilter: true,
             content: x => Math.round(x.botProbability * 100) + '%'
         });
@@ -93,6 +93,14 @@ export class index {
             sortName: 'pageOpenIdentifier',
             width: 100,
             widthGrow: 1,
+            isFilter: true
+        });
+        objectsList.columns.push({
+            name: t('VisitLog.extraLogsCount'),
+            dataName: 'extraLogsCount',
+            sortName: 'extraLogsCount',
+            width: 50,
+            widthGrow: 0.5,
             isFilter: true
         });
         objectsList.generateActions = (rows, mode) => {

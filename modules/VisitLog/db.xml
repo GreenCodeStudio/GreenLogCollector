@@ -78,6 +78,10 @@
                 <element>id</element>
             </reference>
         </index>
+        <index>
+            <type>INDEX</type>
+            <element>added</element>
+        </index>
     </table>
     <table>
         <name>visit_log_header</name>

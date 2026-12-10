@@ -21,7 +21,20 @@ class VisitLogRepository extends \Core\Repository
 
     private function datatableColumnMap()
     {
-        return ['project_id' => 'project_id', 'userIdentifier' => 'userIdentifier', 'userAgent' => 'userAgent', 'ipAddress' => 'ipAddress', 'sessionIdentifier' => 'sessionIdentifier', 'pageOpenIdentifier' => 'pageOpenIdentifier', 'url' => 'url', 'created' => 'created', 'added' => 'added', 'type' => 'type', 'botProbability' => 'botProbability*100'];
+        return [
+            'project_id' => 'vl.project_id',
+            'userIdentifier' => 'vl.userIdentifier',
+            'userAgent' => 'vl.userAgent',
+            'ipAddress' => 'vl.ipAddress',
+            'sessionIdentifier' => 'vl.sessionIdentifier',
+            'pageOpenIdentifier' => 'vl.pageOpenIdentifier',
+            'url' => 'vl.url',
+            'created' => 'vl.created',
+            'added' => 'vl.added',
+            'type' => 'vl.type',
+            'botProbability' => 'vl.botProbability*100',
+            'extraLogsCount' => 'extraLogsCount'
+        ];
 
     }
 
@@ -36,8 +49,14 @@ class VisitLogRepository extends \Core\Repository
             $start = (int)$options->start;
             $limit = (int)$options->limit;
             $sqlOrder = $this->getOrderSQL($options);
-            $rows = DB::get("SELECT * FROM visit_log WHERE $filterSql$sqlOrder LIMIT $start,$limit", $sqlParams);
-            $total = DB::get("SELECT count(*) as count FROM visit_log WHERE $filterSql", $sqlParams)[0]->count;
+            $rows = DB::get("
+         SELECT vl.*, (SELECT count(el.id) FROM extra_log el WHERE el.pageOpenIdentifier = vl.pageOpenIdentifier AND el.project_id = vl.project_id) as extraLogsCount
+         FROM visit_log vl
+         WHERE $filterSql
+         GROUP BY vl.id 
+         $sqlOrder 
+         LIMIT $start,$limit", $sqlParams);
+            $total = DB::get("SELECT count(*) as count FROM visit_log vl WHERE $filterSql", $sqlParams)[0]->count;
             return ['rows' => $rows, 'total' => $total];
         }
     }
@@ -50,7 +69,7 @@ class VisitLogRepository extends \Core\Repository
             $mapping = $this->datatableColumnMap();
             if (empty($mapping[$options->sort->col]))
                 throw new Exception();
-            return ' ORDER BY '.DB::safeKey($mapping[$options->sort->col]).' '.($options->sort->desc ? 'DESC' : 'ASC').' ';
+            return ' ORDER BY '.($mapping[$options->sort->col]).' '.($options->sort->desc ? 'DESC' : 'ASC').' ';
         }
     }
 
@@ -68,10 +87,10 @@ class VisitLogRepository extends \Core\Repository
         if ($item && $item->pageOpenIdentifier) {
             $item->extraLogs = DB::get("SELECT * FROM extra_log WHERE pageOpenIdentifier = :pageOpenIdentifier AND project_id = :project_id ORDER BY created ASC", ['pageOpenIdentifier' => $item->pageOpenIdentifier, 'project_id' => $item->project_id]);
             foreach ($item->extraLogs as $log) {
-                $log->data = json_decode($log->data??'null');
+                $log->data = json_decode($log->data ?? 'null');
             }
-        }else{
-            $item->extraLogs=null;
+        } else {
+            $item->extraLogs = null;
         }
         $item->headers = DB::get("SELECT * FROM visit_log_header WHERE visit_log_id = :visit_log_id", ['visit_log_id' => $id]);
         return $item;
@@ -89,6 +108,7 @@ class VisitLogRepository extends \Core\Repository
             $headers
         );
     }
+
     public function getAutoHackingIpsFromLogs()
     {
         return DB::get("SELECT ipAddress

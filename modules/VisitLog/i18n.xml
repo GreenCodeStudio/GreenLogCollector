@@ -57,6 +57,9 @@
             <value lang="pl">Prawdopodobieństwo bota</value>
             <value lang="en">Bot probability</value>
         </node>
+        <node name="extraLogsCount">
+            <value lang="pl">Liczba logów dodatkowych</value>
+        </node>
     </node>
     <node name="VisitLogList">
         <node name="header">
